@@ -1,0 +1,282 @@
+table Fact_OrderItems
+	lineageTag: b25572a1-7721-4879-b773-542b7cdc9fc4
+
+	column 'Order Item Id'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 6f4804f0-9181-429e-8a1e-87eb9cdf4d0c
+		summarizeBy: count
+		sourceColumn: Order Item Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cb28edc-6e61-47f9-820f-dcae166e759c
+		summarizeBy: count
+		sourceColumn: Order Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: b301d6bd-c35a-45f6-baa9-91eea09df803
+		summarizeBy: none
+		sourceColumn: Customer Id
+
+	column 'Product Card Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 12b156fb-0bbc-40ef-90c2-9c4117e8d62e
+		summarizeBy: none
+		sourceColumn: Product Card Id
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b681be74-fff8-4e56-89a6-40d4de86707b
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'order date (DateOrders)'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: eccca0c4-878e-4adc-92ec-a16c58c29ba8
+		summarizeBy: none
+		sourceColumn: order date (DateOrders)
+
+		variation Variation
+			isDefault
+			relationship: 1bd86b8a-34fe-4c78-99af-fb2e1dc9d61b
+			defaultHierarchy: LocalDateTable_56a14626-ef6e-4f78-b5fa-69ee9b9740a0.'Date Hierarchy'
+
+	column 'shipping date (DateOrders)'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: d00c2c77-7c75-480b-830a-cabe4eb2174a
+		summarizeBy: none
+		sourceColumn: shipping date (DateOrders)
+
+		variation Variation
+			isDefault
+			relationship: d4a235b0-1dfd-4a47-b508-837adcb9caa4
+			defaultHierarchy: LocalDateTable_c4d63146-a65c-4482-a140-cf23b27c9811.'Date Hierarchy'
+
+	column 'Order Region'
+		dataType: string
+		lineageTag: 5de56e3b-d20c-4f52-a2ae-01667b9602b2
+		summarizeBy: none
+		sourceColumn: Order Region
+
+	column 'Order Country'
+		dataType: string
+		lineageTag: f935c164-1b7e-472d-b101-01d702f61ca5
+		summarizeBy: none
+		sourceColumn: Order Country
+
+	column 'Order State'
+		dataType: string
+		lineageTag: 9835b77f-37e0-4406-aa27-ba89af9f1394
+		summarizeBy: none
+		sourceColumn: Order State
+
+	column 'Order City'
+		dataType: string
+		lineageTag: 61884b90-c1d4-47ec-a7a2-5bcc2914f603
+		summarizeBy: none
+		sourceColumn: Order City
+
+	column 'Order Zipcode'
+		dataType: int64
+		formatString: 0
+		lineageTag: a9c46763-98ef-4a0f-9fb8-97cedcfd0031
+		summarizeBy: sum
+		sourceColumn: Order Zipcode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: e1b0171e-d7ab-43e1-a412-df7f50a81067
+		summarizeBy: none
+		sourceColumn: Type
+
+	column 'Shipping Mode'
+		dataType: string
+		lineageTag: 1296de54-c112-492e-b080-cb8e6a790ade
+		summarizeBy: none
+		sourceColumn: Shipping Mode
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: 2ae47531-8a57-4847-a064-952079b4b863
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: 7ffa82de-3a6c-4d00-9b91-793009ba769f
+		summarizeBy: none
+		sourceColumn: Order Status
+
+	column Late_delivery_risk
+		dataType: int64
+		formatString: 0
+		lineageTag: bbc1cf51-760a-48b0-bdf5-46d603330a11
+		summarizeBy: sum
+		sourceColumn: Late_delivery_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days for shipping (real)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 966f257a-848f-44d9-998b-987dea1d08ac
+		summarizeBy: sum
+		sourceColumn: Days for shipping (real)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days for shipment (scheduled)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 15090353-1486-4974-8ec7-419bbbb17ab2
+		summarizeBy: sum
+		sourceColumn: Days for shipment (scheduled)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Item Quantity'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 0253e9d9-7a04-400c-a127-ee83001c1351
+		summarizeBy: sum
+		sourceColumn: Order Item Quantity
+
+	column Sales
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 4b2b76c7-1fae-4ac1-b198-bcbde1fa85e4
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	column 'Order Item Discount'
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: f558cccb-4073-49f7-bb7b-1ea42fe944d0
+		summarizeBy: sum
+		sourceColumn: Order Item Discount
+
+	column 'Order Item Discount Rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 174dfdfc-370a-4bc1-86ea-26e7b6edc262
+		summarizeBy: sum
+		sourceColumn: Order Item Discount Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Band'
+		dataType: string
+		lineageTag: 164175c0-64e0-4c8b-9803-bdcee8df3144
+		summarizeBy: none
+		sourceColumn: Discount Band
+		sortByColumn: 'Discount Band Sort'
+
+	column 'Discount Band Sort'
+		dataType: int64
+		isHidden
+		lineageTag: 5df4a80a-739a-450f-aa80-2c0cca26fefc
+		summarizeBy: sum
+		sourceColumn: Discount Band Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Item Total'
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: d5a75b60-02ba-4168-9f8e-9b8abfb6820f
+		summarizeBy: sum
+		sourceColumn: Order Item Total
+
+	column 'Benefit per order'
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: cf381ee5-9b3a-4d12-af11-542e89758329
+		summarizeBy: sum
+		sourceColumn: Benefit per order
+
+	column 'Order Item Profit Ratio'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: bc5ab1fb-f51e-4550-9b56-d88afee4c68f
+		summarizeBy: sum
+		sourceColumn: Order Item Profit Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_OrderItems = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(p_DataFolderPath, "\") & "\supply_chain_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {
+				        "Order Item Id", "Order Id", "Customer Id", "Product Card Id",
+				        "order date (DateOrders)", "shipping date (DateOrders)",
+				        "Order Region", "Order Country", "Order State", "Order City", "Order Zipcode",
+				        "Type", "Shipping Mode", "Delivery Status", "Order Status", "Late_delivery_risk",
+				        "Days for shipping (real)", "Days for shipment (scheduled)",
+				        "Order Item Quantity", "Sales", "Order Item Discount", "Order Item Discount Rate",
+				        "Order Item Total", "Benefit per order", "Order Item Profit Ratio"
+				    }),
+				    Typed = Table.TransformColumnTypes(Selected, {
+				        {"Order Item Id", Int64.Type},
+				        {"Order Id", Int64.Type},
+				        {"Customer Id", Int64.Type},
+				        {"Product Card Id", Int64.Type},
+				        {"order date (DateOrders)", type datetime},
+				        {"shipping date (DateOrders)", type datetime},
+				        {"Order Region", type text},
+				        {"Order Country", type text},
+				        {"Order State", type text},
+				        {"Order City", type text},
+				        {"Order Zipcode", Int64.Type},
+				        {"Type", type text},
+				        {"Shipping Mode", type text},
+				        {"Delivery Status", type text},
+				        {"Order Status", type text},
+				        {"Late_delivery_risk", Int64.Type},
+				        {"Days for shipping (real)", Int64.Type},
+				        {"Days for shipment (scheduled)", Int64.Type},
+				        {"Order Item Quantity", Int64.Type},
+				        {"Sales", type number},
+				        {"Order Item Discount", type number},
+				        {"Order Item Discount Rate", type number},
+				        {"Order Item Total", type number},
+				        {"Benefit per order", type number},
+				        {"Order Item Profit Ratio", type number}
+				    }, "en-US"),
+				    AddOrderDate = Table.AddColumn(Typed, "Order Date", each Date.From([#"order date (DateOrders)"]), type date),
+				    AddDiscBand = Table.AddColumn(AddOrderDate, "Discount Band", each
+				        if [Order Item Discount Rate] = 0 then "0% (No Discount)"
+				        else if [Order Item Discount Rate] <= 0.05 then "0.01%–5%"
+				        else if [Order Item Discount Rate] <= 0.10 then "5.01%–10%"
+				        else if [Order Item Discount Rate] <= 0.15 then "10.01%–15%"
+				        else if [Order Item Discount Rate] <= 0.20 then "15.01%–20%"
+				        else "20.01%–25%", type text),
+				    AddDiscSort = Table.AddColumn(AddDiscBand, "Discount Band Sort", each
+				        if [Order Item Discount Rate] = 0 then 1
+				        else if [Order Item Discount Rate] <= 0.05 then 2
+				        else if [Order Item Discount Rate] <= 0.10 then 3
+				        else if [Order Item Discount Rate] <= 0.15 then 4
+				        else if [Order Item Discount Rate] <= 0.20 then 5
+				        else 6, Int64.Type)
+				in
+				    AddDiscSort
+

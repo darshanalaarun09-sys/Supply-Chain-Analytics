@@ -1,0 +1,61 @@
+table Dim_Customer
+	lineageTag: 6c68d6c4-413b-456b-8b63-bf5e6f563fa6
+
+	column 'Customer Id'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: a95e04ac-9318-4bcb-bf17-94a8a0bffcf5
+		summarizeBy: none
+		sourceColumn: Customer Id
+
+	column 'Customer Segment'
+		dataType: string
+		lineageTag: 7e92113b-80da-4d29-b023-43003c8b0d23
+		summarizeBy: none
+		sourceColumn: Customer Segment
+
+	column 'Customer City'
+		dataType: string
+		lineageTag: dccdb0c2-523f-46eb-8b07-24076af18469
+		summarizeBy: none
+		sourceColumn: Customer City
+
+	column 'Customer State'
+		dataType: string
+		lineageTag: f0e1c0a4-e33a-4ccc-a066-b8db80b6977e
+		summarizeBy: none
+		sourceColumn: Customer State
+
+	column 'Customer Country'
+		dataType: string
+		lineageTag: 812e90a5-3440-4b32-b7af-15af658fe90b
+		summarizeBy: none
+		sourceColumn: Customer Country
+
+	column 'Customer Zipcode'
+		dataType: int64
+		formatString: 0
+		lineageTag: d7dc65d5-1cef-412f-8bd9-ea605a2f764c
+		summarizeBy: none
+		sourceColumn: Customer Zipcode
+
+	partition Dim_Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(p_DataFolderPath, "\") & "\supply_chain_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"Customer Id", "Customer Segment", "Customer City", "Customer State", "Customer Country", "Customer Zipcode"}),
+				    DistinctRows = Table.Distinct(Selected, {"Customer Id"}),
+				    Typed = Table.TransformColumnTypes(DistinctRows, {
+				        {"Customer Id", Int64.Type},
+				        {"Customer Segment", type text},
+				        {"Customer City", type text},
+				        {"Customer State", type text},
+				        {"Customer Country", type text},
+				        {"Customer Zipcode", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+

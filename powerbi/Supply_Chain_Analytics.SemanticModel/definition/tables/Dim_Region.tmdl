@@ -1,0 +1,31 @@
+table Dim_Region
+	lineageTag: 28b84393-0c9b-4dfd-b730-44efc6599049
+
+	column 'Order Region'
+		dataType: string
+		isKey
+		lineageTag: 30dfbdf5-cb41-4bb1-b462-3b3ad9d1a8c3
+		summarizeBy: none
+		sourceColumn: Order Region
+
+	column Market
+		dataType: string
+		lineageTag: f55f1357-97b3-40ee-b757-829727505cb1
+		summarizeBy: none
+		sourceColumn: Market
+
+	partition Dim_Region = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(p_DataFolderPath, "\") & "\supply_chain_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"Order Region", "Market"}),
+				    DistinctRows = Table.Distinct(Selected, {"Order Region"}),
+				    Typed = Table.TransformColumnTypes(DistinctRows, {
+				        {"Order Region", type text},
+				        {"Market", type text}
+				    }, "en-US")
+				in
+				    Typed
+

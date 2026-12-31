@@ -1,0 +1,8 @@
+/// Shared Power Query parameter for the folder containing supply_chain_cleaned.csv.
+/// Update this single parameter in Power BI Desktop (Transform data -> Edit parameters)
+/// when moving or cloning the repository to another machine.
+expression p_DataFolderPath = "C:\path\to\Supply-Chain-Analytics\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0b7c2f4e-9d1a-4b65-a2e1-7f4e9012c301
+
+	annotation PBI_ResultType = Text
+

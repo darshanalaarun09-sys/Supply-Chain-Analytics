@@ -1,0 +1,72 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment & IDE metadata
+.env
+.env.*
+.vscode/
+.idea/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.log
+~$*
+
+# Raw and large generated data files
+# (Keep .gitkeep so folder structure remains tracked in Git)
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
+
+data/reports/*
+!data/reports/.gitkeep
+
+# Archives & large binary/database exports
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.7z
+*.rar
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.sqlite
+*.db
+
+# Office / Power BI temporary lock files & local caches
+*.pbix.tmp
+*.xlk
+**/.pbi/
+
+# Large binary Excel workbook (66.68 MB — exceeds GitHub 50 MB warning)
+# Rebuild locally via scripts/build_excel_workbook.py + scripts/enhance_excel_com.ps1,
+# or track intentionally via Git LFS.
+excel/*.xlsx
+!excel/.gitkeep
+
+# Optional: uncomment if storing large compiled .pbix binaries via Git LFS or locally only
+# powerbi/*.pbix

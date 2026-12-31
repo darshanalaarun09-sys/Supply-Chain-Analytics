@@ -1,0 +1,252 @@
+table _Measures
+	lineageTag: 7f5ee021-35ef-4bc8-9ff8-b239b152879a
+
+	/// Sum of gross line-item sales before discounts (all order statuses).
+	measure 'Gross Sales' = SUM(Fact_OrderItems[Sales])
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 60d66ced-d486-4d6f-9617-b303a1dcec26
+
+	/// Sum of net line-item sales after discounts (Order Item Total).
+	measure 'Net Sales' = SUM(Fact_OrderItems[Order Item Total])
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 56fac329-d4a0-44c8-ae9e-76769bb3b7a3
+
+	/// Sum of dollar discounts applied across line items.
+	measure 'Total Discount' = SUM(Fact_OrderItems[Order Item Discount])
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 2354596b-78f8-4a3d-9de9-efe748091f14
+
+	/// Average discount rate across order items (note 0.06 represents ~5.5% rounded upstream).
+	measure 'Avg Discount Rate' = AVERAGE(Fact_OrderItems[Order Item Discount Rate])
+		formatString: 0.00%
+		displayFolder: 01. Revenue & Profit
+		lineageTag: f8f04d15-63c2-4062-8174-eeff5b733242
+
+	/// Sum of line-item profit (Benefit per order).
+	measure 'Total Profit' = SUM(Fact_OrderItems[Benefit per order])
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 35cad2bb-73e0-4107-b15e-ed43e1c72d79
+
+	/// Primary margin KPI: Total Profit divided by Net Sales.
+	measure 'Net Profit Margin' = DIVIDE([Total Profit], [Net Sales], 0)
+		formatString: 0.00%
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 295f503d-d188-4fd3-b80f-7a5e3f6b35c5
+
+	/// Secondary margin KPI: Total Profit divided by Gross Sales.
+	measure 'Gross Profit Margin' = DIVIDE([Total Profit], [Gross Sales], 0)
+		formatString: 0.00%
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 0dc070c9-0812-42ce-abfd-2b740db09a2c
+
+	/// Realized Gross Sales strictly for COMPLETE and CLOSED orders.
+	measure 'Realized Gross Sales' = CALCULATE([Gross Sales], Fact_OrderItems[Order Status] IN {"COMPLETE", "CLOSED"})
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 695310b6-b710-45a7-bbc2-987dd7033f35
+
+	/// Non-realized Gross Sales for CANCELED and SUSPECTED_FRAUD orders.
+	measure 'Non-Realized Gross Sales' = CALCULATE([Gross Sales], Fact_OrderItems[Order Status] IN {"CANCELED", "SUSPECTED_FRAUD"})
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 01. Revenue & Profit
+		lineageTag: 1799b709-a318-4fe4-b26d-e20c0ba7ab27
+
+	/// Distinct count of customer orders (never count rows as orders!).
+	measure 'Unique Orders' = DISTINCTCOUNT(Fact_OrderItems[Order Id])
+		formatString: #,##0
+		displayFolder: 02. Volume & Orders
+		lineageTag: 5223dba9-f504-40ef-a86e-b01ac3d19015
+
+	/// Total order line-item count (source table row granularity).
+	measure 'Total Order Items' = COUNTROWS(Fact_OrderItems)
+		formatString: #,##0
+		displayFolder: 02. Volume & Orders
+		lineageTag: 6c52126d-9a72-4d39-aa31-6ed12182b0b6
+
+	/// Total physical units ordered across line items.
+	measure 'Total Units' = SUM(Fact_OrderItems[Order Item Quantity])
+		formatString: #,##0
+		displayFolder: 02. Volume & Orders
+		lineageTag: 2a69cd10-d333-47ad-88f0-78cdf3519216
+
+	/// Distinct customer count.
+	measure 'Unique Customers' = DISTINCTCOUNT(Fact_OrderItems[Customer Id])
+		formatString: #,##0
+		displayFolder: 02. Volume & Orders
+		lineageTag: a9a35ec9-f74f-4ebf-b13c-60d0c75507f7
+
+	/// True order-level Average Order Value (Gross Sales / Unique Orders).
+	measure 'Average Order Value' = DIVIDE([Gross Sales], [Unique Orders], 0)
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 02. Volume & Orders
+		lineageTag: 505f037a-19d1-4e69-bc7b-14f6e7606f84
+
+	/// True order-level Net Average Order Value (Net Sales / Unique Orders).
+	measure 'Average Order Value (Net)' = DIVIDE([Net Sales], [Unique Orders], 0)
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 02. Volume & Orders
+		lineageTag: bfaf9208-c148-4a2a-a564-781cd01680ff
+
+	/// Average profit per unique customer order.
+	measure 'Avg Profit per Order' = DIVIDE([Total Profit], [Unique Orders], 0)
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 02. Volume & Orders
+		lineageTag: 54e8bb78-edb8-4033-af20-b3dcf06d3aaa
+
+	/// Average profit per order line item.
+	measure 'Avg Profit per Item' = DIVIDE([Total Profit], [Total Order Items], 0)
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 02. Volume & Orders
+		lineageTag: ce326ba6-22b5-4f94-8207-8533c87e13ee
+
+	/// Non-canceled shipped order items (SLA denominator).
+	measure 'Shipped Items' = CALCULATE([Total Order Items], Fact_OrderItems[Delivery Status] <> "Shipping canceled")
+		formatString: #,##0
+		displayFolder: 03. Delivery Performance
+		lineageTag: 2cc46f69-3fc0-49a0-94d4-2b9b20e422b0
+
+	/// Line items classified as Late delivery.
+	measure 'Late Delivery Items' = CALCULATE([Total Order Items], Fact_OrderItems[Delivery Status] = "Late delivery")
+		formatString: #,##0
+		displayFolder: 03. Delivery Performance
+		lineageTag: 4202aa44-8bd4-4670-bc41-7398678ac33a
+
+	/// Line items delivered exactly on schedule.
+	measure 'On-Time Items' = CALCULATE([Total Order Items], Fact_OrderItems[Delivery Status] = "Shipping on time")
+		formatString: #,##0
+		displayFolder: 03. Delivery Performance
+		lineageTag: 3abd786c-831f-4808-84cf-ec6c5217f364
+
+	/// Line items delivered ahead of schedule.
+	measure 'Advance Delivery Items' = CALCULATE([Total Order Items], Fact_OrderItems[Delivery Status] = "Advance shipping")
+		formatString: #,##0
+		displayFolder: 03. Delivery Performance
+		lineageTag: 28c63377-db99-4eb8-a3ad-777123fdc415
+
+	/// Line items with canceled shipping (CANCELED + SUSPECTED_FRAUD).
+	measure 'Canceled Shipping Items' = CALCULATE([Total Order Items], Fact_OrderItems[Delivery Status] = "Shipping canceled")
+		formatString: #,##0
+		displayFolder: 03. Delivery Performance
+		lineageTag: e9f2f52b-5d14-44f4-a258-c09dc0902071
+
+	/// Primary SLA metric: Late items as % of non-canceled shipped items.
+	measure 'Late Delivery Rate' = DIVIDE([Late Delivery Items], [Shipped Items], 0)
+		formatString: 0.00%
+		displayFolder: 03. Delivery Performance
+		lineageTag: 5aa009c7-f6d9-41c4-8c7a-0e2e596fe2d7
+
+	/// Secondary SLA metric: Late items as % of ALL order items (incl. canceled).
+	measure 'Late Delivery Rate (All)' = DIVIDE([Late Delivery Items], [Total Order Items], 0)
+		formatString: 0.00%
+		displayFolder: 03. Delivery Performance
+		lineageTag: 8588652f-e048-48cd-b1d2-25b0bf87d2eb
+
+	/// Exact on-time deliveries (scheduled = actual) as % of non-canceled shipped items. Does NOT include advance/early deliveries (use [On-Time or Early Rate] for combined 42.71%). Returns 0.00% when shipped items exist with zero exact on-time deliveries (e.g., First Class).
+	measure 'Exact On-Time Delivery Rate' = IF([Shipped Items] > 0, DIVIDE(COALESCE([On-Time Items], 0), [Shipped Items], 0), BLANK())
+		formatString: 0.00%
+		displayFolder: 03. Delivery Performance
+		lineageTag: da19dca3-b093-46c8-8c02-2c82556dff0b
+
+	/// Early/advance deliveries as % of non-canceled shipped items. Returns 0.00% when shipped items exist with zero advance deliveries (e.g., First Class).
+	measure 'Advance Delivery Rate' = IF([Shipped Items] > 0, DIVIDE(COALESCE([Advance Delivery Items], 0), [Shipped Items], 0), BLANK())
+		formatString: 0.00%
+		displayFolder: 03. Delivery Performance
+		lineageTag: d1db6bfd-1446-48fa-b766-6b29b153440c
+
+	/// Combined On-Time or Early delivery rate (shipped items).
+	measure 'On-Time or Early Rate' = DIVIDE([On-Time Items] + [Advance Delivery Items], [Shipped Items], 0)
+		formatString: 0.00%
+		displayFolder: 03. Delivery Performance
+		lineageTag: f407c3d5-d4ef-4365-8047-a80fb5ce2955
+
+	/// Average actual shipping duration in days (shipped items).
+	measure 'Avg Actual Shipping Days' = CALCULATE(AVERAGE(Fact_OrderItems[Days for shipping (real)]), Fact_OrderItems[Delivery Status] <> "Shipping canceled")
+		formatString: 0.00
+		displayFolder: 03. Delivery Performance
+		lineageTag: 16a22546-ed4b-44f8-9f5c-0e263f725fec
+
+	/// Average scheduled shipping duration in days (all items).
+	measure 'Avg Scheduled Shipping Days' = AVERAGE(Fact_OrderItems[Days for shipment (scheduled)])
+		formatString: 0.00
+		displayFolder: 03. Delivery Performance
+		lineageTag: 195f9603-bbd1-4ff2-afe2-459a1f4a11eb
+
+	/// Mean delay (Actual - Scheduled) in days across shipped items.
+	measure 'Average Shipping Delay' = CALCULATE(AVERAGEX(Fact_OrderItems, Fact_OrderItems[Days for shipping (real)] - Fact_OrderItems[Days for shipment (scheduled)]), Fact_OrderItems[Delivery Status] <> "Shipping canceled")
+		formatString: +0.000;-0.000;0.000
+		displayFolder: 03. Delivery Performance
+		lineageTag: c6f6802b-f939-4bff-a4a0-54cbe80ed1f0
+
+	/// Count of loss-making order line items (Benefit per order < 0).
+	measure 'Negative Profit Items' = CALCULATE([Total Order Items], Fact_OrderItems[Benefit per order] < 0)
+		formatString: #,##0
+		displayFolder: 04. Risk & Profitability
+		lineageTag: 61b041f1-161a-4200-833a-636e510c87a0
+
+	/// Share of order items carrying negative profit.
+	measure 'Negative Profit Item %' = DIVIDE([Negative Profit Items], [Total Order Items], 0)
+		formatString: 0.00%
+		displayFolder: 04. Risk & Profitability
+		lineageTag: 07a0edb2-bd98-4460-ba94-6c669cecade5
+
+	/// Prior-year Gross Sales. Guarded with HASONEVALUE(Dim_Date[Year]) so unequal multi-year spans are never compared; returns BLANK when multiple years are selected.
+	measure 'Gross Sales PY' = IF(HASONEVALUE(Dim_Date[Year]), CALCULATE([Gross Sales], SAMEPERIODLASTYEAR(Dim_Date[Date])), BLANK())
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 05. Time Intelligence
+		lineageTag: 7ae37b11-6644-4e11-a17e-9ffd36819322
+
+	/// Year-over-Year Gross Sales % change. Requires a single Year in filter context (e.g., 2016, 2017, or Jan 2018 vs Jan 2017 = -67.8%); returns BLANK when unfiltered or when no prior year exists.
+	measure 'YoY Gross Sales %' = IF(HASONEVALUE(Dim_Date[Year]) && NOT ISBLANK([Gross Sales PY]), DIVIDE([Gross Sales] - [Gross Sales PY], [Gross Sales PY]), BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05. Time Intelligence
+		lineageTag: bd610731-b07f-4311-9c47-6f8f05ee76ca
+
+	/// Prior-year Total Profit. Guarded with HASONEVALUE(Dim_Date[Year]) to prevent unequal multi-year comparisons.
+	measure 'Total Profit PY' = IF(HASONEVALUE(Dim_Date[Year]), CALCULATE([Total Profit], SAMEPERIODLASTYEAR(Dim_Date[Date])), BLANK())
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 05. Time Intelligence
+		lineageTag: 19eb49be-e0e2-4334-a6f6-be15480e76bb
+
+	/// Year-over-Year Total Profit % change. Requires a single Year in filter context; returns BLANK when unfiltered or when no prior year exists.
+	measure 'YoY Profit %' = IF(HASONEVALUE(Dim_Date[Year]) && NOT ISBLANK([Total Profit PY]), DIVIDE([Total Profit] - [Total Profit PY], [Total Profit PY]), BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05. Time Intelligence
+		lineageTag: c776ab3f-9409-4c1a-af4f-9cdd14d16847
+
+	/// Gross Sales restricted dynamically to Top 10 Products under active slicers (reuses [Gross Sales]).
+	measure 'Top 10 Products Gross Sales' = IF(HASONEVALUE(Dim_Product[Product Name]) && NOT ISBLANK([Gross Sales]) && RANKX(ALLSELECTED(Dim_Product[Product Name]), [Gross Sales], , DESC, DENSE) <= 10, [Gross Sales], BLANK())
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 06. Top N & Exceptions
+		lineageTag: 8a1f2c3d-4e5b-4a6c-9d0e-1f2a3b4c5d01
+
+	/// Total Profit restricted dynamically to Top 10 Products under active slicers (reuses [Total Profit]).
+	measure 'Top 10 Products Total Profit' = IF(HASONEVALUE(Dim_Product[Product Name]) && NOT ISBLANK([Total Profit]) && RANKX(ALLSELECTED(Dim_Product[Product Name]), [Total Profit], , DESC, DENSE) <= 10, [Total Profit], BLANK())
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 06. Top N & Exceptions
+		lineageTag: 8a1f2c3d-4e5b-4a6c-9d0e-1f2a3b4c5d02
+
+	/// Total Profit restricted dynamically to loss-making products (cumulative profit < 0 under active slicers).
+	measure 'Loss-Making Products Profit' = IF(HASONEVALUE(Dim_Product[Product Name]) && NOT ISBLANK([Total Profit]) && [Total Profit] < 0, [Total Profit], BLANK())
+		formatString: $#,##0.00;($#,##0.00);$0.00
+		displayFolder: 06. Top N & Exceptions
+		lineageTag: 8a1f2c3d-4e5b-4a6c-9d0e-1f2a3b4c5d03
+
+	column MeasurePlaceholder
+		dataType: string
+		isHidden
+		lineageTag: dd1cf9ce-f22f-4b9a-8ca9-e21fc6bf70cf
+		summarizeBy: none
+		sourceColumn: MeasurePlaceholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [MeasurePlaceholder = text], {{"_"}})
+				in
+				    Source
+

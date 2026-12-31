@@ -1,0 +1,26 @@
+relationship rel_Fact_Date
+	fromColumn: Fact_OrderItems.'Order Date'
+	toColumn: Dim_Date.Date
+
+relationship rel_Fact_Product
+	fromColumn: Fact_OrderItems.'Product Card Id'
+	toColumn: Dim_Product.'Product Card Id'
+
+relationship rel_Fact_Customer
+	fromColumn: Fact_OrderItems.'Customer Id'
+	toColumn: Dim_Customer.'Customer Id'
+
+relationship rel_Fact_Region
+	fromColumn: Fact_OrderItems.'Order Region'
+	toColumn: Dim_Region.'Order Region'
+
+relationship 1bd86b8a-34fe-4c78-99af-fb2e1dc9d61b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_OrderItems.'order date (DateOrders)'
+	toColumn: LocalDateTable_56a14626-ef6e-4f78-b5fa-69ee9b9740a0.Date
+
+relationship d4a235b0-1dfd-4a47-b508-837adcb9caa4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_OrderItems.'shipping date (DateOrders)'
+	toColumn: LocalDateTable_c4d63146-a65c-4482-a140-cf23b27c9811.Date
+

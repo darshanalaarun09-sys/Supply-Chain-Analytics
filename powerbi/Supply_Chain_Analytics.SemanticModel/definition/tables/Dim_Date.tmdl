@@ -1,0 +1,88 @@
+table Dim_Date
+	lineageTag: 0cfaeda1-5c3b-44f8-b324-4082fba625ea
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 724f5b86-f37c-4b97-beeb-2f8180db6da4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 457d7bdf-9d13-46e0-ad5b-5416e7719ca9
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Year Completeness'
+		dataType: string
+		lineageTag: 30a7117f-e212-4401-b8f1-cad42b5259c7
+		summarizeBy: none
+		sourceColumn: Year Completeness
+
+	column Quarter
+		dataType: string
+		lineageTag: 91b1f6d8-ab70-46c7-b387-f5c1f02d0ce0
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: a57f78b3-9a55-4d69-8058-d843263876fb
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 1c2ce999-faa9-4fed-a195-3fa61f96404d
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+	column Year-Month
+		dataType: string
+		lineageTag: bc7bb8f1-9e54-412f-babb-d03bd7c02545
+		summarizeBy: none
+		sourceColumn: Year-Month
+		sortByColumn: 'YearMonth Sort'
+
+	column 'YearMonth Sort'
+		dataType: int64
+		isHidden
+		lineageTag: e8ac371f-2f2c-437d-8477-6aeb4d3f9cd4
+		summarizeBy: none
+		sourceColumn: YearMonth Sort
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 40de2211-628b-46bc-829a-2257ae083fcf
+		summarizeBy: none
+		sourceColumn: Day Name
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2015, 1, 1),
+				    EndDate = #date(2018, 1, 31),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    ToTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    Typed = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    AddFlag = Table.AddColumn(AddYear, "Year Completeness", each if [Year] = 2018 then "Partial Year (Jan only)" else "Complete Year", type text),
+				    AddQtr = Table.AddColumn(AddFlag, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddMNum = Table.AddColumn(AddQtr, "Month Number", each Date.Month([Date]), Int64.Type),
+				    AddMName = Table.AddColumn(AddMNum, "Month Name", each Date.MonthName([Date]), type text),
+				    AddYM = Table.AddColumn(AddMName, "Year-Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYMSort = Table.AddColumn(AddYM, "YearMonth Sort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    AddDay = Table.AddColumn(AddYMSort, "Day Name", each Date.DayOfWeekName([Date]), type text)
+				in
+				    AddDay
+

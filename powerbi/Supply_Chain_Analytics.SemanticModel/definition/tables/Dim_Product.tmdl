@@ -1,0 +1,70 @@
+table Dim_Product
+	lineageTag: 8b92b2a6-6095-45ab-b861-1403589dff82
+
+	column 'Product Card Id'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: ffa8dab3-b506-482d-8cf9-3bcca57066ae
+		summarizeBy: none
+		sourceColumn: Product Card Id
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 885ed3f1-3b10-464e-ab18-8cd437d56b9c
+		summarizeBy: none
+		sourceColumn: Product Name
+
+	column 'Category Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 01bfda69-006b-4f34-888f-05746c65c1f2
+		summarizeBy: none
+		sourceColumn: Category Id
+
+	column 'Category Name'
+		dataType: string
+		lineageTag: f07fcbb6-2a0f-4efa-bfa0-81c0fa62895e
+		summarizeBy: none
+		sourceColumn: Category Name
+
+	column 'Department Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: e02ec78e-77be-452d-83d3-8239b9550d56
+		summarizeBy: none
+		sourceColumn: Department Id
+
+	column 'Department Name'
+		dataType: string
+		lineageTag: 5d103eb9-a495-44bf-9871-400664d1a6b0
+		summarizeBy: none
+		sourceColumn: Department Name
+
+	column 'Product Price'
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 149ddbe8-05e4-4cb8-980d-59ea41ae1e0e
+		summarizeBy: none
+		sourceColumn: Product Price
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(p_DataFolderPath, "\") & "\supply_chain_cleaned.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"Product Card Id", "Product Name", "Category Id", "Category Name", "Department Id", "Department Name", "Product Price"}),
+				    DistinctRows = Table.Distinct(Selected, {"Product Card Id"}),
+				    Typed = Table.TransformColumnTypes(DistinctRows, {
+				        {"Product Card Id", Int64.Type},
+				        {"Product Name", type text},
+				        {"Category Id", Int64.Type},
+				        {"Category Name", type text},
+				        {"Department Id", Int64.Type},
+				        {"Department Name", type text},
+				        {"Product Price", type number}
+				    }, "en-US")
+				in
+				    Typed
+

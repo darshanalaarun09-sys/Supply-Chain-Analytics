@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Analytics &amp; Optimization — Interactive Live Demo</title>
+  <meta name="description" content="Interactive Supply Chain Analytics portfolio dashboard built on verified DataCo SMART Supply Chain outputs (180,519 order items, 65,752 unique orders)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Top Brand Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">SC</div>
+        <div>
+          <h1>Supply Chain Analytics &amp; Optimization</h1>
+          <p class="brand-sub">DataCo SMART Supply Chain · Jan 2015 – Jan 2018* · 180,519 order items · 65,752 unique orders · <span class="badge-inline">*2018 = Jan only</span></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn-ghost" href="https://github.com/darshanalaarun09-sys/Supply-Chain-Analytics" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub Repo
+        </a>
+        <a class="btn-accent" href="#about" data-tab-jump="about">Power BI &amp; Docs</a>
+      </div>
+    </div>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="tab-nav" aria-label="Dashboard sections">
+      <div class="tab-nav-inner">
+        <button class="tab-btn active" data-tab="overview">Executive Overview</button>
+        <button class="tab-btn" data-tab="delivery">Delivery &amp; Shipping</button>
+        <button class="tab-btn" data-tab="products">Products &amp; Categories</button>
+        <button class="tab-btn" data-tab="profitability">Profitability &amp; Risk</button>
+        <button class="tab-btn" data-tab="customers">Customers &amp; Cohorts</button>
+        <button class="tab-btn" data-tab="about">About &amp; Limitations</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Global Sticky Filter Bar -->
+  <section class="filter-bar" id="filterBar" aria-label="Dashboard filters">
+    <div class="filter-inner">
+      <div class="filter-group">
+        <label for="fYear">Year</label>
+        <select id="fYear"><option value="">All Years (2015–2018*)</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fMarket">Market</label>
+        <select id="fMarket"><option value="">All Markets</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fRegion">Order Region</label>
+        <select id="fRegion"><option value="">All 23 Regions</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fMode">Shipping Mode</label>
+        <select id="fMode"><option value="">All Modes</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fSegment">Customer Segment</label>
+        <select id="fSegment"><option value="">All Segments</option></select>
+      </div>
+      <div class="filter-actions">
+        <button id="btnReset" class="btn-reset" type="button">Reset Filters</button>
+      </div>
+    </div>
+    <div class="filter-status-row">
+      <span id="filterSummary" class="filter-pill">Showing full verified dataset (unfiltered)</span>
+      <span id="regionNote" class="region-note hidden">Note: Order Region filters all KPI cards &amp; Market/Region charts exactly. Monthly, Product, Discount &amp; Payment charts filter by Year, Market, Shipping Mode &amp; Segment.</span>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <div id="loadError" class="alert-banner alert-danger hidden" role="alert"></div>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="section-intro">
+        <h2>Executive Overview</h2>
+        <p>End-to-end snapshot of revenue, profitability, true order-level volume, and shipped delivery SLA performance across the global DataCo network. Every KPI below updates dynamically with all five filters.</p>
+      </div>
+
+      <div class="kpi-grid kpi-grid-4">
+        <div class="kpi-card">
+          <span class="kpi-label">Gross Sales</span>
+          <span class="kpi-value" id="kpiGrossSales">—</span>
+          <span class="kpi-sub" id="kpiGrossAov">Gross AOV: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Net Sales</span>
+          <span class="kpi-value" id="kpiNetSales">—</span>
+          <span class="kpi-sub" id="kpiDiscountSub">Discounts: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Profit</span>
+          <span class="kpi-value kpi-teal" id="kpiProfit">—</span>
+          <span class="kpi-sub" id="kpiProfitOrder">Avg/Order: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Net Profit Margin</span>
+          <span class="kpi-value" id="kpiNetMargin">—</span>
+          <span class="kpi-sub">Total Profit ÷ Net Sales</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Unique Orders</span>
+          <span class="kpi-value" id="kpiOrders">—</span>
+          <span class="kpi-sub">Distinct Order Id</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Order Items</span>
+          <span class="kpi-value" id="kpiItems">—</span>
+          <span class="kpi-sub" id="kpiItemsPerOrder">Avg items/order: —</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Units Sold</span>
+          <span class="kpi-value" id="kpiUnits">—</span>
+          <span class="kpi-sub">Sum of item quantities</span>
+        </div>
+        <div class="kpi-card kpi-card-alert">
+          <span class="kpi-label">Late Delivery Rate (Shipped)</span>
+          <span class="kpi-value kpi-coral" id="kpiLateRate">—</span>
+          <span class="kpi-sub" id="kpiShippedSub">Excludes canceled items</span>
+        </div>
+      </div>
+
+      <div class="chart-grid chart-grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Monthly Gross Sales &amp; Profit Trend</h3>
+              <p class="card-sub">Jan 2015 – Jan 2018* (*2018 contains January only; Oct 2017–Jan 2018 reflects catalog mix shift)</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chOverviewTrend"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales &amp; Total Profit by Market</h3>
+              <p class="card-sub">Europe, LATAM, and Pacific Asia drive ~80% of total gross revenue</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chMarketSales"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Total Profit by Order Region (Top 12)</h3>
+              <p class="card-sub">No region is net-negative in aggregate; Western Europe &amp; Central America lead</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chRegionProfit"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Late Delivery Rate (Shipped) by Shipping Mode</h3>
+              <p class="card-sub">First Class hits 100.00% late; Second Class hits 79.83% late</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chOverviewModeLate"></canvas></div>
+        </article>
+      </div>
+
+      <div class="insight-strip">
+        <div class="insight-card">
+          <span class="insight-kicker">SLA Bottleneck</span>
+          <p><strong>57.29%</strong> of shipped items arrive late overall — <strong>First Class (100.00%)</strong> and <strong>Second Class (79.83%)</strong> miss promises systematically, while Standard Class drives <strong>41,023</strong> late items by volume.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-kicker">Revenue Concentration</span>
+          <p><strong>Top 10 of 118 SKUs</strong> generate <strong>89.98%</strong> of gross sales ($33.10M) and <strong>89.70%</strong> of profit ($3.56M). Only 3 SKUs post negative cumulative profit.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-kicker">Payment Risk Signal</span>
+          <p><strong>100.00%</strong> of <code>SUSPECTED_FRAUD</code> (4,062) and <code>CANCELED</code> (3,692) line items occur on <strong>TRANSFER</strong> payments (DEBIT, PAYMENT &amp; CASH = 0.00%).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DELIVERY & SHIPPING -->
+    <section id="tab-delivery" class="tab-panel">
+      <div class="section-intro">
+        <h2>Delivery &amp; Shipping Performance</h2>
+        <p>Separates non-canceled shipped items (SLA denominator: 172,765 full dataset) from canceled/suspected-fraud items (7,754). Clearly distinguishes <strong>Exact On-Time</strong> (18.64%) from <strong>Advance/Early</strong> (24.07%) and combined <strong>On-Time or Early</strong> (42.71%).</p>
+      </div>
+
+      <div class="kpi-grid kpi-grid-5">
+        <div class="kpi-card kpi-card-alert">
+          <span class="kpi-label">Late Delivery Rate (Shipped)</span>
+          <span class="kpi-value kpi-coral" id="delLateRate">—</span>
+          <span class="kpi-sub" id="delLateCount">— items</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Exact On-Time Rate</span>
+          <span class="kpi-value" id="delOnTimeRate">—</span>
+          <span class="kpi-sub" id="delOnTimeCount">Scheduled = Actual</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Advance Delivery Rate</span>
+          <span class="kpi-value kpi-teal" id="delAdvanceRate">—</span>
+          <span class="kpi-sub" id="delAdvanceCount">Delivered early</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">On-Time or Early Rate</span>
+          <span class="kpi-value" id="delCombinedRate">—</span>
+          <span class="kpi-sub">Exact + Advance combined</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Avg Shipping Delay</span>
+          <span class="kpi-value" id="delAvgDelay">—</span>
+          <span class="kpi-sub" id="delActualSched">Actual vs. Scheduled</span>
+        </div>
+      </div>
+
+      <div class="chart-grid chart-grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Scheduled vs. Actual Shipping Days by Mode</h3>
+              <p class="card-sub">Second Class averages ~3.99 actual days — identical to Standard Class</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chSchedVsActual"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Delivery Outcomes by Shipping Mode</h3>
+              <p class="card-sub">Shipped item counts: Late vs. Exact On-Time vs. Advance</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chModeOutcomes"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Monthly Late Delivery Rate Trend (Shipped)</h3>
+              <p class="card-sub">Systemic across every month (~56%–59%); not a one-off spike</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chMonthlyLate"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Late Delivery Rate by Order Region (All 23)</h3>
+              <p class="card-sub">Central Africa highest (60.15%), Canada lowest (51.60%)</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box chart-box-tall"><canvas id="chRegionLate"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRODUCTS & CATEGORIES -->
+    <section id="tab-products" class="tab-panel">
+      <div class="section-intro">
+        <h2>Products &amp; Categories</h2>
+        <p>Dynamic SKU Pareto ranking across all 118 products. Tracks revenue leaders, profit leaders, and products with negative cumulative profit under the active Year, Market, Shipping Mode, and Customer Segment filters.</p>
+      </div>
+
+      <div class="chart-grid chart-grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Top 10 Products by Gross Sales</h3>
+              <p class="card-sub">Pareto leaders dominating portfolio revenue</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box chart-box-tall"><canvas id="chTopSales"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Top 10 Products by Total Profit</h3>
+              <p class="card-sub">Highest net profit contributors under current filters</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box chart-box-tall"><canvas id="chTopProfit"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Loss-Making Products (Cumulative Profit &lt; 0)</h3>
+              <p class="card-sub">Unfiltered baseline isolates 3 SKUs: SOLE E35, Bushnell Pro X7, SOLE E25</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chLossProducts"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Top 12 Product Categories by Sales &amp; Profit</h3>
+              <p class="card-sub">Portfolio summary (static — Electronics maps to Category Ids 13 &amp; 37)</p>
+            </div>
+            <span class="tag tag-static">Portfolio Total</span>
+          </div>
+          <div class="chart-box"><canvas id="chCategories"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFITABILITY & RISK -->
+    <section id="tab-profitability" class="tab-panel">
+      <div class="section-intro">
+        <h2>Profitability, Discounts &amp; Payment Risk</h2>
+        <p>Evaluates gross-to-net discount leakage, negative-profit item exposure (18.71% / 33,784 items), order realization statuses, and payment-type risk. <strong>Important:</strong> Discount margin differences show association, not causation.</p>
+      </div>
+
+      <div class="kpi-grid kpi-grid-4">
+        <div class="kpi-card">
+          <span class="kpi-label">Gross Sales</span>
+          <span class="kpi-value" id="profGross">—</span>
+          <span class="kpi-sub">Pre-discount revenue</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Net Sales</span>
+          <span class="kpi-value" id="profNet">—</span>
+          <span class="kpi-sub" id="profDiscRate">After discounts</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Net Profit Margin</span>
+          <span class="kpi-value kpi-teal" id="profMargin">—</span>
+          <span class="kpi-sub" id="profGrossMargin">Gross margin: —</span>
+        </div>
+        <div class="kpi-card kpi-card-alert">
+          <span class="kpi-label">Negative Profit Item %</span>
+          <span class="kpi-value kpi-coral" id="profNegPct">—</span>
+          <span class="kpi-sub" id="profNegCount">— loss-making items</span>
+        </div>
+      </div>
+
+      <div class="chart-grid chart-grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales, Net Sales &amp; Profit by Discount Band</h3>
+              <p class="card-sub">Dollar volume across 6 standardized discount tiers</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chDiscountVol"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Net Profit Margin by Discount Band</h3>
+              <p class="card-sub">Association ≠ causation — higher discounts reflect mix/price rules</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chDiscountMargin"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales by Order Status</h3>
+              <p class="card-sub">Separates COMPLETE/CLOSED realized revenue from open &amp; canceled/fraud</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chOrderStatus"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales &amp; Non-Realized Risk by Payment Type</h3>
+              <p class="card-sub">100% of CANCELED + SUSPECTED_FRAUD items occur on TRANSFER</p>
+            </div>
+            <span class="tag tag-4d">4-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chPaymentRisk"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: CUSTOMERS & COHORTS -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="section-intro">
+        <h2>Customer Segments &amp; Retention Cohorts</h2>
+        <p>Compares Consumer, Corporate, and Home Office performance using <strong>true order-level AOV</strong> (Gross Sales ÷ Distinct Order Id) and portfolio repeat-order frequency cohorts.</p>
+      </div>
+
+      <div class="chart-grid chart-grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Gross Sales &amp; Profit by Customer Segment</h3>
+              <p class="card-sub">Consumer contributes ~52%, Corporate ~30%, Home Office ~18%</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chSegSales"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Unique Orders &amp; True Order-Level AOV</h3>
+              <p class="card-sub">AOV calculated as Segment Gross Sales ÷ Distinct Order Id</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chSegOrdersAov"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Late Delivery Rate (Shipped) by Segment</h3>
+              <p class="card-sub">Delivery SLA misses affect all three customer segments evenly</p>
+            </div>
+            <span class="tag tag-5d">5-Filter Live</span>
+          </div>
+          <div class="chart-box"><canvas id="chSegLate"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Repeat-Customer Frequency Cohorts (20,652 Customers)</h3>
+              <p class="card-sub">Customers with 4+ orders (40.76%) generate 78.25% of gross sales</p>
+            </div>
+            <span class="tag tag-static">Portfolio Total</span>
+          </div>
+          <div class="chart-box"><canvas id="chCohorts"></canvas></div>
+          <div class="table-wrap">
+            <table class="data-table" id="tblCohorts">
+              <thead>
+                <tr>
+                  <th>Cohort</th>
+                  <th class="num">Customers</th>
+                  <th class="num">Cust %</th>
+                  <th class="num">Orders</th>
+                  <th class="num">Gross Sales</th>
+                  <th class="num">Sales %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 6: ABOUT, POWER BI SCREENSHOTS & LIMITATIONS -->
+    <section id="tab-about" class="tab-panel">
+      <div class="section-intro">
+        <h2>Project Overview, Power BI Gallery &amp; Limitations</h2>
+        <p>Built as a reproducible 6-stage portfolio project using Python, SQLite SQL, Microsoft Excel, and Power BI Desktop (`PBIP`/`TMDL`/`PBIR` + `DAX`). This web demo uses sanitized, pre-aggregated cubes exported directly from the verified cleaned dataset — <strong>zero customer PII and zero fabricated values</strong>.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="card">
+          <h3>Business Problem &amp; Analytical Approach</h3>
+          <p>Global commerce teams face recurring SLA failures, margin erosion from negative-profit line items, and concentrated payment/SKU risk. This project solves those questions across <strong>six verified stages</strong>:</p>
+          <ol class="stage-list">
+            <li><strong>Stage 1 — Setup &amp; Verification:</strong> Preserved raw DataCo CSV read-only (`180,519 × 53`, `cp1252`).</li>
+            <li><strong>Stage 2 — Python Data Cleaning &amp; QA:</strong> Fixed encoding to UTF-8, removed 5 PII &amp; 9 redundant columns (`180,519 × 39`, 0 rows dropped).</li>
+            <li><strong>Stage 3 — Exploratory Data Analysis:</strong> 11 charts, 6 CSV reports, 12 verified insights.</li>
+            <li><strong>Stage 4 — SQLite SQL Analysis:</strong> `108.09 MB` DB, 11 indexes, 39 SQL queries (`33/33 MATCH` vs. Python).</li>
+            <li><strong>Stage 5 — Excel Analytics:</strong> 8 sheets, 180,519-row Table, PivotTable, 4 Slicers, 0 formula errors.</li>
+            <li><strong>Stage 6 — Power BI Dashboard:</strong> Star Schema, 39 DAX measures, 7 pages, 28 Dropdown slicers, live verified.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h3>Dataset Limitations &amp; Demo Aggregation Notes</h3>
+          <ul class="limit-list">
+            <li><strong>No supplier, inventory, COGS, or return-reason data:</strong> Absent in DataCo; intentionally excluded.</li>
+            <li><strong>Partial-year 2018:</strong> Contains <strong>January 2018 only</strong> (2,123 orders). Compare complete years (2015–2017) or apples-to-apples Jan 2018 vs. Jan 2017 (-67.8% sales).</li>
+            <li><strong>Rolling Market coverage:</strong> Individual Markets appear in subsets of calendar months upstream.</li>
+            <li><strong>Oct 2017 – Jan 2018 catalog shift:</strong> Orders rose ~22% while revenue dropped ~71% as product mix shifted toward lower-priced items.</li>
+            <li><strong>Source artifacts preserved:</strong> <code>Order Zipcode</code> 86.24% null; zip codes &lt;10000 lost leading zeros; pre-existing <code>?</code> chars in city/state; <code>0.06</code> discount rate ≈ 5.5% rounded; <code>Electronics</code> uses two <code>Category Id</code>s (13 &amp; 37).</li>
+            <li><strong>Correlation ≠ causation:</strong> Discount-margin patterns represent observed associations only.</li>
+            <li><strong>Live demo cubes:</strong> Core KPIs &amp; Market/Region/Mode/Segment charts filter across all 5 dimensions (exact additive math). Monthly, Product, Discount, and Payment cubes filter by Year, Market, Mode &amp; Segment.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="card mt-lg">
+        <div class="card-head">
+          <div>
+            <h3>Cross-Tool Baseline KPI Reconciliation</h3>
+            <p class="card-sub">Unfiltered full dataset verified across Python (Stage 3), SQLite (Stage 4), Excel (Stage 5), Power BI (Stage 6), and this Live Demo</p>
+          </div>
+          <span class="tag tag-static">100% Verified</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>KPI</th><th class="num">Verified Value</th><th>Formula / Scope</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Order Items</td><td class="num">180,519</td><td>Row count (unique <code>Order Item Id</code>)</td></tr>
+              <tr><td>Unique Orders</td><td class="num">65,752</td><td><code>COUNT(DISTINCT Order Id)</code></td></tr>
+              <tr><td>Total Units Sold</td><td class="num">384,079</td><td><code>SUM(Order Item Quantity)</code></td></tr>
+              <tr><td>Gross Sales</td><td class="num">$36,784,735.01</td><td><code>SUM(Sales)</code> before discounts</td></tr>
+              <tr><td>Net Sales</td><td class="num">$33,054,402.38</td><td><code>SUM(Order Item Total)</code> after discounts</td></tr>
+              <tr><td>Total Profit</td><td class="num">$3,966,902.97</td><td><code>SUM(Benefit per order)</code></td></tr>
+              <tr><td>Net Profit Margin</td><td class="num">12.00%</td><td><code>Total Profit ÷ Net Sales</code></td></tr>
+              <tr><td>Late Delivery Rate (Shipped)</td><td class="num">57.29%</td><td><code>98,977 ÷ 172,765</code> non-canceled items</td></tr>
+              <tr><td>Exact On-Time Delivery Rate</td><td class="num">18.64%</td><td><code>32,196 ÷ 172,765</code> (scheduled = actual)</td></tr>
+              <tr><td>Advance Delivery Rate</td><td class="num">24.07%</td><td><code>41,592 ÷ 172,765</code> (combined: 42.71%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card mt-lg">
+        <div class="card-head">
+          <div>
+            <h3>Original Power BI Desktop Screenshots (7 Verified Pages)</h3>
+            <p class="card-sub">Captured live from Power BI Desktop (1920 × 1029) after final polish — click any screenshot to open full size</p>
+          </div>
+        </div>
+        <div class="gallery-grid" id="pbiGallery">
+          <a class="gallery-item" data-shot="executive_overview.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Executive Overview" loading="lazy" /><span>1. Executive Overview</span></a>
+          <a class="gallery-item" data-shot="delivery_performance.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Delivery Performance" loading="lazy" /><span>2. Delivery Performance</span></a>
+          <a class="gallery-item" data-shot="regional_performance.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Regional Performance" loading="lazy" /><span>3. Regional Performance</span></a>
+          <a class="gallery-item" data-shot="product_performance.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Product Performance" loading="lazy" /><span>4. Product Performance</span></a>
+          <a class="gallery-item" data-shot="profitability_analysis.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Profitability Analysis" loading="lazy" /><span>5. Profitability Analysis</span></a>
+          <a class="gallery-item" data-shot="customer_analysis.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Customer Analysis" loading="lazy" /><span>6. Customer Analysis</span></a>
+          <a class="gallery-item" data-shot="time_series_analysis.png" target="_blank" rel="noopener noreferrer"><img alt="Power BI Time-Series Analysis" loading="lazy" /><span>7. Time-Series Analysis</span></a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      <strong>Supply Chain Analytics &amp; Optimization</strong> · Built by <a href="https://github.com/darshanalaarun09-sys" target="_blank" rel="noopener noreferrer">darshanalaarun09-sys</a> ·
+      Source: <a href="https://data.mendeley.com/datasets/8gx2fvg2k6/1" target="_blank" rel="noopener noreferrer">DataCo SMART Supply Chain (Constante et al., 2019 · CC BY 4.0)</a> ·
+      Sanitized aggregated demo data (no PII).
+    </p>
+  </footer>
+</body>
+</html>
