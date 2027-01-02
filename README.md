@@ -9,6 +9,7 @@
 An end-to-end, recruiter-ready **Supply Chain Data Analytics & Optimization** portfolio project analyzing global fulfillment SLAs, shipping-mode performance, regional profitability, SKU Pareto concentration, customer retention cohorts, and payment risk across **`180,519` order items** and **`65,752` unique orders** (Jan 2015 – Jan 2018\*).
 
 > ### Explore Without Installing Anything
+> - **One-Page Case Study:** **[CASE_STUDY.md](CASE_STUDY.md)** *(Problem, data, approach, 3 key findings, recommendations, limitations & tools in simple English)*
 > - **Interactive Live Demo:** **[https://darshanalaarun09-sys.github.io/Supply-Chain-Analytics/](https://darshanalaarun09-sys.github.io/Supply-Chain-Analytics/)** *(HTML/CSS/JS + Chart.js on GitHub Pages — sanitized, zero-PII pre-aggregated cubes matching project KPIs exactly)*
 > - **Repository:** [https://github.com/darshanalaarun09-sys/Supply-Chain-Analytics](https://github.com/darshanalaarun09-sys/Supply-Chain-Analytics)
 > - **Key Verified KPIs:** **\$36.78M** Gross Sales · **\$33.05M** Net Sales · **\$3.97M** Profit (**12.00%** Net Margin) · **65,752** Unique Orders · **384,079** Units Sold · **57.29%** Late Delivery Rate *(Shipped)*
